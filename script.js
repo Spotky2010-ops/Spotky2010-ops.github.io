@@ -12,6 +12,9 @@ const FONT_STORAGE_KEY = 'window12-font';
 const TEXT_SIZE_STORAGE_KEY = 'window12-text-size';
 const WINDOW_SCALE_STORAGE_KEY = 'window12-window-scale';
 const WINDOW_STYLE_STORAGE_KEY = 'window12-window-style';
+const SYSTEM_SOUNDS_STORAGE_KEY = 'window12-system-sounds';
+const SYSTEM_VOLUME_STORAGE_KEY = 'window12-system-volume';
+const SOUND_PROFILE_STORAGE_KEY = 'window12-sound-profile';
 
 const accentLabels = {
   blue: 'Blue Glow',
@@ -426,6 +429,140 @@ function initTheme() {
       button.addEventListener('click', () => applyWindowStyle(button.dataset.windowStyle));
     }
   });
+}
+
+function initSoundSettings() {
+  const toggle = document.getElementById('systemSoundsToggle');
+  const volumeControl = document.getElementById('systemVolume');
+  const volumeValue = document.getElementById('volumeValue');
+  const profiles = Array.from(document.querySelectorAll('[data-sound-profile]'));
+  if (!toggle || !volumeControl || !profiles.length) return;
+
+  let audioContext = null;
+
+  const getSavedValue = (key, fallback) => {
+    try {
+      return localStorage.getItem(key) ?? fallback;
+    } catch (error) {
+      return fallback;
+    }
+  };
+
+  const saveValue = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      // Ignore storage errors in restricted environments.
+    }
+  };
+
+  const getVolume = () => Math.min(100, Math.max(0, Number(volumeControl.value) || 0));
+
+  const playProfileSound = (profileName) => {
+    if (toggle.getAttribute('aria-checked') !== 'true' || getVolume() === 0) return;
+
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      const now = audioContext.currentTime;
+      const master = audioContext.createGain();
+      const gainScale = getVolume() / 100;
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(Math.max(0.0001, gainScale * 0.12), now + 0.01);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      master.connect(audioContext.destination);
+
+      const profilesToPlay = {
+        classic: [{ frequency: 523.25, start: 0, duration: 0.12, type: 'sine' }, { frequency: 659.25, start: 0.12, duration: 0.16, type: 'sine' }],
+        glass: [{ frequency: 880, start: 0, duration: 0.16, type: 'sine' }, { frequency: 1174.66, start: 0.14, duration: 0.14, type: 'triangle' }],
+        digital: [{ frequency: 440, start: 0, duration: 0.07, type: 'square' }, { frequency: 880, start: 0.08, duration: 0.07, type: 'square' }]
+      };
+
+      (profilesToPlay[profileName] || profilesToPlay.classic).forEach((note) => {
+        const oscillator = audioContext.createOscillator();
+        oscillator.type = note.type;
+        oscillator.frequency.setValueAtTime(note.frequency, now + note.start);
+        oscillator.connect(master);
+        oscillator.start(now + note.start);
+        oscillator.stop(now + note.start + note.duration);
+      });
+    } catch (error) {
+      // Audio is optional and may be blocked by the browser.
+    }
+  };
+
+  const setToggle = (enabled, persist = true) => {
+    toggle.classList.toggle('is-on', enabled);
+    toggle.setAttribute('aria-checked', String(enabled));
+    if (persist) saveValue(SYSTEM_SOUNDS_STORAGE_KEY, enabled ? 'true' : 'false');
+  };
+
+  const setVolume = (volume, persist = true) => {
+    const normalizedVolume = Math.min(100, Math.max(0, Number(volume) || 0));
+    volumeControl.value = String(normalizedVolume);
+    if (volumeValue) {
+      volumeValue.textContent = `${normalizedVolume}%`;
+      volumeValue.value = `${normalizedVolume}%`;
+    }
+    if (persist) saveValue(SYSTEM_VOLUME_STORAGE_KEY, String(normalizedVolume));
+  };
+
+  const setProfile = (profileName, persist = true) => {
+    const validProfile = ['classic', 'glass', 'digital'].includes(profileName) ? profileName : 'classic';
+    profiles.forEach((profile) => {
+      const isSelected = profile.dataset.soundProfile === validProfile;
+      profile.classList.toggle('active', isSelected);
+      profile.classList.toggle('selected', isSelected);
+      profile.setAttribute('aria-checked', String(isSelected));
+      profile.tabIndex = isSelected ? 0 : -1;
+    });
+    if (persist) saveValue(SOUND_PROFILE_STORAGE_KEY, validProfile);
+  };
+
+  toggle.addEventListener('click', () => {
+    const enabled = toggle.getAttribute('aria-checked') !== 'true';
+    setToggle(enabled);
+    if (enabled) playProfileSound(getSavedValue(SOUND_PROFILE_STORAGE_KEY, 'classic'));
+  });
+
+  volumeControl.addEventListener('input', () => {
+    setVolume(volumeControl.value);
+  });
+
+  volumeControl.addEventListener('change', () => {
+    playProfileSound(getSavedValue(SOUND_PROFILE_STORAGE_KEY, 'classic'));
+  });
+
+  profiles.forEach((profile, index) => {
+    profile.addEventListener('click', (event) => {
+      if (event.target.closest('.sound-preview')) {
+        playProfileSound(profile.dataset.soundProfile);
+        return;
+      }
+      setProfile(profile.dataset.soundProfile);
+      playProfileSound(profile.dataset.soundProfile);
+    });
+
+    profile.addEventListener('keydown', (event) => {
+      if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      let nextIndex = index;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % profiles.length;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + profiles.length) % profiles.length;
+      if (event.key === 'Home') nextIndex = 0;
+      if (event.key === 'End') nextIndex = profiles.length - 1;
+      setProfile(profiles[nextIndex].dataset.soundProfile);
+      profiles[nextIndex].focus();
+      playProfileSound(profiles[nextIndex].dataset.soundProfile);
+    });
+  });
+
+  setToggle(getSavedValue(SYSTEM_SOUNDS_STORAGE_KEY, 'true') === 'true', false);
+  setVolume(getSavedValue(SYSTEM_VOLUME_STORAGE_KEY, '70'), false);
+  setProfile(getSavedValue(SOUND_PROFILE_STORAGE_KEY, 'classic'), false);
 }
 
 function initSettingsPanel() {
@@ -1277,6 +1414,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   updateClock();
   initSettingsPanel();
+  initSoundSettings();
   initCalculatorPanel();
   initCameraPanel();
   initTerminalPanel();
