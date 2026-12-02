@@ -7,3 +7,7 @@ Small UI Changes
 
 Version 12.3.1.1
 Bug Fixes
+
+Version 12.3.2
+Photo Panel Design
+
