@@ -6,33 +6,120 @@
     <meta name="description" content="All photos from the Spotky2010-ops home screen gallery." />
     <title>All Photos</title>
     <style>
-      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b1020; color: #eef3ff; }
+      :root { color-scheme: dark; --accent:#7bd7ff; --muted:#9bb4cc; --text:#eef6ff; }
       * { box-sizing: border-box; }
-      body { margin: 0; padding: 2rem; }
-      header { max-width: 1200px; margin: 0 auto 1.5rem; }
-      h1 { margin: 0 0 .4rem; }
-      p { color: #aebbd3; }
-      .gallery { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-      figure { margin: 0; overflow: hidden; border: 1px solid #29334b; border-radius: 14px; background: #141c30; }
-      figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-      figcaption { padding: .65rem .8rem; color: #cbd6e9; font-size: .85rem; }
-      .status { max-width: 1200px; margin: 1rem auto; }
-      a { color: #8bd5ff; }
-      @media (max-width: 600px) { body { padding: 1rem; } .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 28px;
+        font-family: "Segoe UI", Inter, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 8%, rgba(123,215,255,.16), transparent 28rem),
+          radial-gradient(circle at 88% 90%, rgba(90,168,255,.10), transparent 24rem),
+          linear-gradient(135deg, #020814, #091522 68%, #102136);
+      }
+      .shell { width:min(1180px, 100%); margin:0 auto; }
+      header {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) minmax(220px,320px) auto;
+        align-items:center;
+        gap:14px;
+        margin-bottom:16px;
+        padding:14px 16px;
+        border:1px solid rgba(255,255,255,.12);
+        border-radius:20px;
+        background:rgba(12,20,31,.72);
+        backdrop-filter:blur(18px);
+      }
+      .heading { display:flex; align-items:center; gap:12px; }
+      .back {
+        width:38px; height:38px; display:grid; place-items:center;
+        border:1px solid rgba(255,255,255,.12); border-radius:12px;
+        color:var(--text); text-decoration:none; background:rgba(255,255,255,.05);
+      }
+      h1 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
+      .count { color:var(--muted); font-size:.78rem; }
+      .search {
+        width:100%; height:40px; padding:0 12px;
+        border:1px solid rgba(255,255,255,.12); border-radius:12px;
+        outline:none; background:rgba(255,255,255,.055); color:var(--text);
+      }
+      .search:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(123,215,255,.12); }
+      .status { margin:0 2px 14px; color:var(--muted); font-size:.82rem; }
+      .gallery {
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+        gap:12px;
+      }
+      figure {
+        position:relative;
+        aspect-ratio:4/3;
+        margin:0;
+        overflow:hidden;
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:16px;
+        background:rgba(255,255,255,.04);
+        cursor:zoom-in;
+      }
+      figure img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .25s ease, filter .25s ease; }
+      figure:hover img { transform:scale(1.035); filter:brightness(1.07); }
+      figcaption {
+        position:absolute; left:8px; right:8px; bottom:8px;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+        padding:7px 9px; border:1px solid rgba(255,255,255,.10); border-radius:9px;
+        color:#eef6ff; background:rgba(5,11,18,.72); backdrop-filter:blur(10px); font-size:.78rem;
+      }
+      .lightbox {
+        position:fixed; inset:0; z-index:20; display:grid; place-items:center;
+        padding:28px; opacity:0; pointer-events:none; background:rgba(2,7,15,.88); backdrop-filter:blur(18px);
+      }
+      .lightbox.is-open { opacity:1; pointer-events:auto; }
+      .lightbox img { max-width:min(90vw,1100px); max-height:86vh; border-radius:18px; border:1px solid rgba(255,255,255,.14); object-fit:contain; }
+      .lightbox-close {
+        position:absolute; right:24px; top:22px; width:42px; height:42px;
+        border:1px solid rgba(255,255,255,.14); border-radius:12px;
+        background:rgba(255,255,255,.08); color:var(--text); font-size:1.5rem;
+      }
+      @media (max-width:720px) {
+        body { padding:12px; }
+        header { grid-template-columns:minmax(0,1fr) auto; }
+        .heading { grid-column:1; }
+        .search { grid-row:2; grid-column:1/-1; }
+        .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+        figure { border-radius:12px; }
+      }
     </style>
   </head>
   <body>
-    <header>
-      <h1>All Photos</h1>
-      <p>Every unique photo shown in the home screen gallery, collected here without removing it from its original category.</p>
-      <a href="../">Back to home</a>
-    </header>
-    <p class="status" id="status" role="status">Loading photos…</p>
-    <main class="gallery" id="gallery" aria-label="All photos"></main>
+    <div class="shell">
+      <header>
+        <div class="heading">
+          <a class="back" href="../" aria-label="Back to home">←</a>
+          <div>
+            <h1>Photos</h1>
+            <span class="count" id="count">Loading photos…</span>
+          </div>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Search photos" aria-label="Search photos" />
+      </header>
+      <p class="status" id="status" role="status">Loading photos…</p>
+      <main class="gallery" id="gallery" aria-label="All photos"></main>
+    </div>
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image">×</button>
+      <img id="lightboxImage" src="" alt="Expanded photo" />
+    </div>
     <script>
       (async () => {
         const status = document.getElementById('status');
         const gallery = document.getElementById('gallery');
+        const count = document.getElementById('count');
+        const search = document.getElementById('search');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxClose = document.getElementById('lightboxClose');
+        let figures = [];
         try {
           const response = await fetch('../index.html');
           if (!response.ok) throw new Error(`Could not load gallery (${response.status}).`);
@@ -51,8 +138,43 @@
             caption.textContent = photo.alt;
             figure.append(photo, caption);
             gallery.append(figure);
+            figure.addEventListener('click', () => {
+              lightboxImage.src = photo.src;
+              lightboxImage.alt = photo.alt;
+              lightbox.classList.add('is-open');
+              lightbox.setAttribute('aria-hidden', 'false');
+              lightboxClose.focus();
+            });
           }
-          status.textContent = `${unique.length} unique photos. The original category folders remain unchanged.`;
+          figures = [...gallery.querySelectorAll('figure')];
+          count.textContent = `${unique.length} unique photos`;
+          status.textContent = 'Browse all unique images from the Media Library.';
+
+          search.addEventListener('input', () => {
+            const term = search.value.trim().toLowerCase();
+            let visible = 0;
+            figures.forEach((figure) => {
+              const matches = !term || figure.textContent.toLowerCase().includes(term);
+              figure.hidden = !matches;
+              if (matches) visible += 1;
+            });
+            count.textContent = term
+              ? `${visible} matching photo${visible === 1 ? '' : 's'}`
+              : `${unique.length} unique photos`;
+          });
+
+          const closeLightbox = () => {
+            lightbox.classList.remove('is-open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            lightboxImage.src = '';
+          };
+          lightboxClose.addEventListener('click', closeLightbox);
+          lightbox.addEventListener('click', (event) => {
+            if (event.target === lightbox) closeLightbox();
+          });
+          document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+          });
         } catch (error) {
           status.textContent = `Unable to load photos: ${error.message}`;
         }
