@@ -19,7 +19,7 @@
         <div class="brand-wrap">
           <div class="brand-mark">W</div>
           <div>
-            <div class="app-label">Window 12.3.0.1 - Fix Spotky2010 Wallpaper in Files Tabs.</div>
+            <div class="app-label">Window 12.3.1 - Small UI Changes.</div>
             <div class="brand-subtitle">Home</div>
           </div>
         </div>
@@ -941,16 +941,50 @@
               </section>
 
               <section class="settings-pane" data-pane="sound">
-                <div class="settings-group">
-                  <label class="settings-label">System sounds (Never Released)</label>
-                  <button class="toggle-btn is-on" type="button" aria-pressed="true">
+                <div class="sound-heading">
+                  <div>
+                    <span class="settings-label">System audio</span>
+                    <h3>Sound effects</h3>
+                  </div>
+                  <span class="new-sound-badge">New sounds added</span>
+                </div>
+
+                <div class="sound-setting-row">
+                  <div>
+                    <strong>System sounds</strong>
+                    <small>Play feedback when you interact with apps</small>
+                  </div>
+                  <button class="toggle-btn is-on" id="systemSoundsToggle" type="button" role="switch" aria-checked="true" aria-label="System sounds">
                     <span class="toggle-knob"></span>
                   </button>
                 </div>
-                <div class="settings-group">
-                  <label class="settings-label">Volume</label>
-                  <div class="volume-meter" aria-label="Volume level">
-                    <span class="volume-fill"></span>
+
+                <div class="sound-setting-row sound-volume-row">
+                  <div>
+                    <strong>Volume</strong>
+                    <small id="volumeValue">70%</small>
+                  </div>
+                  <input id="systemVolume" type="range" min="0" max="100" value="70" aria-label="System volume" />
+                </div>
+
+                <div class="settings-group settings-group-stack">
+                  <label class="settings-label">Sound profile</label>
+                  <div class="sound-profile-grid" role="radiogroup" aria-label="Sound profile">
+                    <button class="sound-profile active" type="button" role="radio" aria-checked="true" data-sound-profile="classic">
+                      <span class="sound-profile-icon">◉</span>
+                      <span><strong>Classic</strong><small>Warm and familiar</small></span>
+                      <span class="sound-preview" aria-hidden="true">▶</span>
+                    </button>
+                    <button class="sound-profile" type="button" role="radio" aria-checked="false" data-sound-profile="glass">
+                      <span class="sound-profile-icon">◌</span>
+                      <span><strong>Glass</strong><small>Soft and modern</small></span>
+                      <span class="sound-preview" aria-hidden="true">▶</span>
+                    </button>
+                    <button class="sound-profile" type="button" role="radio" aria-checked="false" data-sound-profile="digital">
+                      <span class="sound-profile-icon">▦</span>
+                      <span><strong>Digital</strong><small>Crisp and precise</small></span>
+                      <span class="sound-preview" aria-hidden="true">▶</span>
+                    </button>
                   </div>
                 </div>
               </section>
