@@ -227,6 +227,100 @@ body[data-theme="light"] .power-panel { background: rgba(255, 255, 255, calc(var
 .thumbnail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 8px; }
 .thumb { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
 .folder-footer { color: var(--muted); margin-top:12px; font-size: 0.82rem; }
+.photo-scroll-panel {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: var(--window-radius);
+  overflow: hidden;
+}
+.photo-scroll-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.photo-scroll-header h2 {
+  margin: 3px 0 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.photo-scroll-actions {
+  display: flex;
+  gap: 8px;
+}
+.photo-scroll-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 1.15rem;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.photo-scroll-button:hover {
+  background: var(--accent-soft);
+  border-color: var(--ring);
+  transform: translateY(-1px);
+}
+.photo-scroll-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-2) transparent;
+  padding-bottom: 8px;
+  direction: ltr;
+}
+.photo-scroll-track::-webkit-scrollbar { height: 7px; }
+.photo-scroll-track::-webkit-scrollbar-track { background: transparent; }
+.photo-scroll-track::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--accent-2);
+}
+.photo-strip-card {
+  position: relative;
+  flex: 0 0 clamp(180px, 22vw, 260px);
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+.photo-strip-card img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+.photo-strip-card:hover img {
+  transform: scale(1.035);
+  filter: brightness(1.08);
+}
+.photo-strip-card figcaption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(5, 11, 18, 0.72);
+  color: #eef6ff;
+  font-size: 0.76rem;
+  backdrop-filter: blur(10px);
+}
 .dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; justify-content: center; min-width: min(540px, calc(100vw - 28px)); padding: 10px 14px; border-radius: 22px; z-index:12; }
 .dock-item { width: 52px; height: 52px; display: grid; place-items: center; background: rgba(255,255,255,0.03); border: 1px solid var(--stroke-soft); color: var(--text); font-size: 1.3rem; }
 .dock-item.active, .dock-item:hover { background: linear-gradient(180deg, rgba(123, 215, 255, 0.18), rgba(255,255,255,0.04)); border-color: rgba(123, 215, 255, 0.4); }
@@ -454,6 +548,8 @@ body[data-theme="light"] .power-panel { background: rgba(255, 255, 255, calc(var
   .topbar { padding: 14px 14px; }
   .system-meta { display: none; }
   .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-scroll-panel { margin-top: 18px; padding: 12px; }
+  .photo-strip-card { flex-basis: 200px; }
   .game-content { padding:12px; }
   .game-choices { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .game-choice { min-height:160px; padding:12px; }
