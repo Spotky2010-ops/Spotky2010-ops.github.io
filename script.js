@@ -1486,11 +1486,51 @@ function initScrollControls() {
   document.getElementById('scrollDown')?.addEventListener('click', () => window.scrollBy({ top: Math.max(300, window.innerHeight * 0.75), behavior: 'smooth' }));
 }
 
+function initPhotoScrollPanel() {
+  const track = document.getElementById('photoScrollTrack');
+  if (!track) return;
+
+  const sourcePhotos = [...document.querySelectorAll('.thumb-photo')];
+  const uniquePhotos = [...new Map(sourcePhotos.map((photo) => [photo.src, photo])).values()].slice(0, 16);
+
+  uniquePhotos.forEach((source) => {
+    const card = document.createElement('figure');
+    card.className = 'photo-strip-card';
+
+    const photo = document.createElement('img');
+    photo.className = 'photo-strip-image';
+    photo.src = source.src;
+    photo.alt = source.alt || 'Photo';
+    photo.loading = 'lazy';
+
+    const caption = document.createElement('figcaption');
+    caption.textContent = photo.alt;
+    card.append(photo, caption);
+    track.append(card);
+  });
+
+  const scrollByOneCard = (direction) => {
+    const card = track.querySelector('.photo-strip-card');
+    const gap = 12;
+    const distance = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
+    track.scrollBy({ left: direction * distance, behavior: 'smooth' });
+  };
+
+  document.getElementById('photoScrollLeft')?.addEventListener('click', () => scrollByOneCard(-1));
+  document.getElementById('photoScrollRight')?.addEventListener('click', () => scrollByOneCard(1));
+  track.addEventListener('wheel', (event) => {
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      event.preventDefault();
+      track.scrollLeft += event.deltaY;
+    }
+  }, { passive: false });
+}
+
 function initImageLightbox() {
   const lightbox = document.getElementById('lightbox');
   const lightboxImage = document.getElementById('lightboxImage');
   const closeButton = document.getElementById('lightboxClose');
-  const photoItems = document.querySelectorAll('.thumb-photo');
+  const photoItems = document.querySelectorAll('.thumb-photo, .photo-strip-image');
 
   if (!lightbox || !lightboxImage || !photoItems.length) return;
 
@@ -1554,6 +1594,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPowerMenu();
   initWindowApps();
   initScrollControls();
+  initPhotoScrollPanel();
   initImageLightbox();
   setInterval(updateClock, 30000);
 });
