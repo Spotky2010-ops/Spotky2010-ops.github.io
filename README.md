@@ -2,8 +2,8 @@
 Your Home Screen
 
 Latest Updates
-Version 12.3.1
-Small UI Changes
+Version 12.3.4
+Small Redesign
 
 Version 12.3.1.1
 Bug Fixes
@@ -14,3 +14,5 @@ Photo Panel Design
 Version 12.3.3
 Add Scroll Photo Panel
 
+Vesion 12.3.4
+Small Redesign
