@@ -72,7 +72,7 @@ function updateClock() {
   } else if (hour < 19) {
     greetingElement.textContent = 'Good evening';
   } else {
-    greetingElement.textContent = 'Good Night';
+    greetingElement.textContent = 'Good night';
   }
 }
 
