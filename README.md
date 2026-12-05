@@ -1,10 +1,7 @@
 # Spotky2010-ops.github.io
 Your Home Screen
 
-Latest Updates
-Version 12.3.5
-More Small Redesign
-
+Changelog
 Version 12.3.1.1
 Bug Fixes
 
@@ -17,5 +14,11 @@ Add Scroll Photo Panel
 Version 12.3.4
 Small Redesign
 
-Version 12.3.5
+Version 12.3.5 -
+DATE: 05/12/2026
 More Small Redesign
+
+Version 12.3.6 
+DATE: 05/12/2026
+- Added A New Lab
+- UI Changes
