@@ -1332,6 +1332,83 @@ function initPowerMenu() {
   setPowerAction(selectedPowerAction);
 }
 
+function initLabPanel() {
+  const tile = document.getElementById('labTile');
+  const overlay = document.getElementById('labOverlay');
+  const closeButton = document.getElementById('labClose');
+  const applyButton = document.getElementById('labApply');
+  const resetButton = document.getElementById('labReset');
+  const glassControl = document.getElementById('labGlassControl');
+  const glassValue = document.getElementById('labGlassValue');
+  const glowToggle = document.getElementById('labGlowToggle');
+  const compactToggle = document.getElementById('labCompactToggle');
+  if (!tile || !overlay || !closeButton) return;
+
+  const LAB_GLASS_KEY = 'window12-lab-glass';
+  const LAB_GLOW_KEY = 'window12-lab-glow';
+  const LAB_COMPACT_KEY = 'window12-lab-compact';
+
+  const setToggle = (button, enabled) => {
+    if (!button) return;
+    button.classList.toggle('is-on', enabled);
+    button.setAttribute('aria-checked', String(enabled));
+  };
+
+  const applyGlass = (value, persist = true) => {
+    const glass = Math.min(94, Math.max(40, Number(value) || 72));
+    if (glassControl) glassControl.value = String(glass);
+    if (glassValue) glassValue.textContent = `${glass}%`;
+    document.documentElement.style.setProperty('--glass-alpha', String(glass / 100));
+    if (persist) localStorage.setItem(LAB_GLASS_KEY, String(glass));
+  };
+
+  const applyGlow = (enabled, persist = true) => {
+    document.body.classList.toggle('lab-glow-off', !enabled);
+    setToggle(glowToggle, enabled);
+    if (persist) localStorage.setItem(LAB_GLOW_KEY, String(enabled));
+  };
+
+  const applyCompact = (enabled, persist = true) => {
+    document.body.classList.toggle('lab-compact', enabled);
+    setToggle(compactToggle, enabled);
+    if (persist) localStorage.setItem(LAB_COMPACT_KEY, String(enabled));
+  };
+
+  const openPanel = () => {
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    closeButton.focus();
+  };
+  const closePanel = () => {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    tile.focus();
+  };
+
+  glassControl?.addEventListener('input', () => applyGlass(glassControl.value));
+  glowToggle?.addEventListener('click', () => applyGlow(glowToggle.getAttribute('aria-checked') !== 'true'));
+  compactToggle?.addEventListener('click', () => applyCompact(compactToggle.getAttribute('aria-checked') !== 'true'));
+  resetButton?.addEventListener('click', () => {
+    applyGlass(72);
+    applyGlow(true);
+    applyCompact(false);
+  });
+
+  tile.addEventListener('click', openPanel);
+  closeButton.addEventListener('click', closePanel);
+  applyButton?.addEventListener('click', closePanel);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) closePanel();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && overlay.classList.contains('is-open')) closePanel();
+  });
+
+  applyGlass(localStorage.getItem(LAB_GLASS_KEY) || '72', false);
+  applyGlow(localStorage.getItem(LAB_GLOW_KEY) !== 'false', false);
+  applyCompact(localStorage.getItem(LAB_COMPACT_KEY) === 'true', false);
+}
+
 function initWindowApps() {
   const tile = document.getElementById('windowAppsTile');
   const overlay = document.getElementById('windowAppsOverlay');
@@ -1592,6 +1669,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTerminalPanel();
   initFileTabs();
   initPowerMenu();
+  initLabPanel();
   initWindowApps();
   initScrollControls();
   initPhotoScrollPanel();
